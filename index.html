@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Conversor Euro ↔ Real</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 350px;
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    input, select {
+      padding: 10px;
+      width: 100%;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px;
+      width: 100%;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    p {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Conversor Euro ↔ Real</h1>
+    <input type="number" id="valor" placeholder="Digite o valor">
+    <select id="direcao">
+      <option value="EUR-BRL">Euro → Real</option>
+      <option value="BRL-EUR">Real → Euro</option>
+    </select>
+    <button onclick="converter()">Converter</button>
+    <p id="resultado"></p>
+  </div>
+
+  <script>
+    async function converter() {
+      const valor = document.getElementById("valor").value;
+      const direcao = document.getElementById("direcao").value;
+
+      if (!valor) {
+        alert("Digite um valor!");
+        return;
+      }
+
+      try {
+        // Usando a AwesomeAPI (cotação em tempo real)
+        const resposta = await fetch("https://economia.awesomeapi.com.br/json/last/EUR-BRL");
+        const dados = await resposta.json();
+        const cotacao = parseFloat(dados.EURBRL.bid); // cotação atual do euro em real
+
+        let resultadoTexto = "";
+
+        if (direcao === "EUR-BRL") {
+          const convertido = (valor * cotacao).toFixed(2);
+          resultadoTexto = `${valor} EUR = R$ ${convertido} (Cotação: R$ ${cotacao.toFixed(2)} por €1)`;
+        } else {
+          const convertido = (valor / cotacao).toFixed(2);
+          resultadoTexto = `R$ ${valor} = ${convertido} EUR (Cotação: R$ ${cotacao.toFixed(2)} por €1)`;
+        }
+
+        document.getElementById("resultado").innerText = resultadoTexto;
+      } catch (error) {
+        document.getElementById("resultado").innerText = "Erro ao buscar cotação!";
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
